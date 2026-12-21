@@ -87,7 +87,7 @@ function intro(t,outro=false) {
   wordSlide(t,-.6,()=>eyebrow(outro?'MYSTERY MARKET  /  CHALLENGE':'PREDICT ANYWHERE  /  PLAY THE MARKET',x,317));
   wordSlide(t,-.35,()=>text(outro?'Can you beat':'Mystery',x,484,148,585,ink,-.075));
   wordSlide(t,-.22,()=>text(outro?meta.score+' points?':'Market.',x,631,148,585,gradient(x,785),-.075));
-  wordSlide(t,.23,()=>text(outro?'Play the same six. Share your score.':'How many outcomes can you predict?',x+5,742,44,460,muted,-.037));
+  wordSlide(t,.23,()=>text(outro?'Play the video challenge or start fresh.':'Six questions. Sixty real markets.',x+5,742,44,460,muted,-.037));
   wordSlide(t,.63,()=>{
     if(outro)text('dreddxyz.github.io/predict-anywhere-blitz/',x+5,839,32,570,lav,-.025);
     else text('MagicBlock VRF   /   Solana Devnet',x+5,835,30,550,lav,-.01);
@@ -142,7 +142,7 @@ function move(t,xy,from,until,start,click=false) {
 }
 function receipts(t){
   heading(t,'04   /   SOLANA DEVNET',['Follow the','proof.'],['Open both transactions in','Solana Explorer to trace','the draw back to its source.']);
-  const rows=[['VRF request','Program asks for randomness.'],['VRF callback','MagicBlock returns the draw.']];
+  const rows=[['VRF request','The program commits to all 60 markets.'],['VRF callback','MagicBlock returns the random seed.']];
   for(let i=0;i<2;i++){
     const [label,desc]=rows[i],u=new URL(meta.links[i]);
     const id=u.pathname.split('/').pop();
@@ -159,7 +159,7 @@ function receipts(t){
 const scenes=[
   [0,t=>intro(t)],
   [4.6,t=>{
-    text('Replay six real markets without risking money.',960,199,49,550,ink,-.045,'center');
+    text('Test your instincts without risking money.',960,199,49,550,ink,-.045,'center');
     screen('market',155,241,1610,727,.986+.014*ease(t/4),true);
   }],
   [8.6,t=>{
@@ -177,25 +177,35 @@ const scenes=[
     }
   }],
   [17.7,t=>{
-    const f=split('next',t,'03   /   SHARED DECK',['Who sets','the order?'],['Every player gets the same','six questions in the same','sequence. Here’s why.']);
+    const f=split('next',t,'03   /   FIRST ATTEMPT',['Your picks','stay saved.'],['Refresh this challenge and','your browser restores your','answers and score.']);
     move(t,f('inspect',.69,.55),[1215,617],4.05,2.32,true);
   }],
   [22.1,t=>{
-    const f=split('proof',t,'04   /   MAGICBLOCK VRF',['One draw','for everyone.'],['The program commits to the','deck before MagicBlock sends','back a random value.']);
+    const f=split('proof',t,'04   /   MAGICBLOCK VRF',['Who sets','the order?'],['MagicBlock VRF orders all 60','markets. Your browser picks','six at random from that pool.']);
     const a=f('request',.53,.5),b=f('callback',.60,.55);
     if(t<=3.1) move(t,a,[1510,507],2.65,1.36);
     if(t>3.1){const k=ease((t-3.1)/1.24);pointer(mix(a[0],b[0],k),mix(a[1],b[1],k))}
   }],
-  [27.9,t=>receipts(t)],
-  [33.3,t=>{
-    const key=t>4.18?'copied':'finish';
-    const f=split(key,t,'05   /   AFTER SIX ROUNDS',['Challenge','a friend.'],['Your score stays in this tab.','Copy the result and send it','with a link to the same deck.']);
+  [27.4,t=>receipts(t)],
+  [32.1,t=>{
+    const key=t>2.75?'copied':'finish';
+    const f=split(key,t,'05   /   AFTER SIX ROUNDS',['Challenge','a friend.'],['Copy your score and a link.','Your friend gets the same','six questions in order.']);
     const [x,y]=f('recap',0,0),[right,bottom]=f('recap',1,1);
     box(x-3,y-3,right-x+6,bottom-y+6,10,'#1c1725','#433353');
     text('Picks hidden to avoid spoilers',(x+right)/2,(y+bottom)/2+7,22,510,muted,-.02,'center');
-    move(t,f('copy',.65,.52),[1580,479],3.98,2.55,true);
+    const [sx,sy]=f('progress',0,0),[ex,ey]=f('progress',1,1);
+    box(sx-5,sy-7,ex-sx+10,ey-sy+14,4,'#1c1725');
+    const copy=f('copy',.65,.52);
+    if(t<3.05) move(t,copy,[1580,479],2.59,1.42,true);
+    else{
+      const end=f('restart',.67,.54),k=ease((t-3.05)/1.34);
+      pointer(mix(copy[0],end[0],k),mix(copy[1],end[1],k)-18*Math.sin(k*Math.PI),Math.max(0,1-Math.abs(t-4.49)/.14));
+    }
   }],
-  [39.6,t=>intro(t,true)]
+  [36.9,t=>{
+    split('fresh',t,'06   /   NEW GAME',['Six fresh','questions.'],['Play ten games here without','a repeat. After all 60 markets,','new games count as practice.']);
+  }],
+  [41,t=>intro(t,true)]
 ];
 window.paint=function(time){
   ctx.fillStyle='#09090b';ctx.fillRect(0,0,W,H);
