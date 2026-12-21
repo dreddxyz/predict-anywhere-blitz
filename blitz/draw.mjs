@@ -4,12 +4,15 @@ import { createHash } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Connection, Keypair, PublicKey, SystemProgram, SYSVAR_SLOT_HASHES_PUBKEY, Transaction, TransactionInstruction } from '@solana/web3.js';
 import assert from 'node:assert/strict';
-import { PROGRAM, VRF, QUEUE, shuffle, checkState } from './site/proof.mjs';
+import { PROGRAM, VRF, QUEUE, shuffle, rankPool, checkState } from './site/proof.mjs';
 
 const rpc = new Connection('https://api.devnet.solana.com', 'finalized');
 const jsonFile = name => new URL('./site/' + name + '.json', import.meta.url);
 const read = async name => JSON.parse(await readFile(jsonFile(name), 'utf8'));
-const deck = await read('deck');
+const classic = process.argv.includes('--classic');
+const receiptName = classic ? 'draw' : 'pool-draw';
+const deck = await read(classic ? 'deck' : 'pool');
+if (!classic) await rankPool(deck, new Uint8Array(32));
 const digest = createHash('sha256').update(JSON.stringify(deck)).digest();
 const program = new PublicKey(PROGRAM);
 const vrf = new PublicKey(VRF);
@@ -19,10 +22,10 @@ assert.equal(await rpc.getGenesisHash(), 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWox
 const [code, oracle, network] = await rpc.getMultipleAccountsInfo([program, queue, vrf]);
 assert(code?.executable && network?.executable && oracle?.owner.equals(vrf), 'Program or VRF not ready');
 const [action = 'verify', argument] = process.argv.slice(2);
-const existing = await read('draw').catch(err => { if (err.code !== 'ENOENT') throw err; });
+const existing = await read(receiptName).catch(err => { if (err.code !== 'ENOENT') throw err; });
 let state;
 if (action === 'request') {
-  assert(!existing, 'There is already a draw. Reuse it with verify.');
+  assert(!classic && !existing, 'There is already a draw. Reuse it with verify.');
   assert(argument, 'Pass the path to a fresh devnet-only keypair.');
   const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(await readFile(argument, 'utf8'))));
   const game = Keypair.generate();
@@ -82,5 +85,6 @@ const draw = {network:'devnet',program:PROGRAM, state:address, accountHex:hex,
   request:request.signature, requestSlot:request.slot, callback:callback.signature, callbackSlot:callback.slot};
 if (existing) assert.deepEqual(draw,existing);
 const entropy=await checkState(deck,draw,{owner:PROGRAM, data:[account.value.data.toString('base64'),'base64']});
-console.log(JSON.stringify(draw,null,2),shuffle(deck,entropy).map(r=>r.id));
-if (!existing) await writeFile(jsonFile('draw'), JSON.stringify(draw,null,2)+'\n',{flag:'wx'});
+const ordered = classic ? shuffle(deck,entropy) : await rankPool(deck,entropy);
+console.log(JSON.stringify(draw,null,2),ordered.map(r=>r.id));
+if (!existing) await writeFile(jsonFile(receiptName), JSON.stringify(draw,null,2)+'\n',{flag:'wx'});
