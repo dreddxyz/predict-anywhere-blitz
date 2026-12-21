@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09090b">
   <title>Mystery Market · Pitch &amp; demo</title>
-  <meta name="description" content="Watch Predict Anywhere replay six historical markets in a shared order drawn with MagicBlock VRF on Solana Devnet.">
+  <meta name="description" content="Watch a six-question challenge drawn from 60 historical prediction markets. Check the MagicBlock VRF proof on Solana Devnet or play the exact challenge from the video.">
   <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
   <link rel="preload" href="./assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
   <style>
@@ -31,7 +31,8 @@
     p{margin:0;color:#c3bdce}
     .heading p{max-width:22em;text-wrap:pretty;letter-spacing:-.02em}
     video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0e0b15;border:1px solid #453750;border-radius:20px;box-shadow:0 12px 64px #9555ec12}
-    .tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 32px;font-size:.82rem;color:#b1a8c0}
+    .tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:12px 0 32px;font-size:.82rem;color:#b1a8c0}
+    #video-hand{font-size:.92rem;font-weight:600;letter-spacing:-.02em;color:#e3d3ff;border:1px solid #b597e851;padding:8px 15px;border-radius:22px;background:#a489ea10}
     ol{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;list-style:none;border-block:1px solid #ffffff18}
     li{padding:26px 28px 28px 0}
     li+li{border-left:1px solid #ffffff18;padding-left:28px}
@@ -43,7 +44,7 @@
       nav{min-height:64px}.brand{font-size:.99rem}.brand img{width:28px}.play{font-size:.81rem;padding:8px 14px;gap:6px}
       .heading{display:block;margin-bottom:20px}.heading p{margin-top:12px;max-width:32em;font-size:.93rem}
       ol{display:block}li,li+li{padding:20px 2px;border-left:none}li+li{border-top:1px solid #ffffff18}
-      .tools{margin:10px 0 20px;font-size:.75rem}video{border-radius:12px}footer{font-size:.82rem}
+      .tools{margin:10px 0 20px;font-size:.75rem}#video-hand{order:1;width:100%;text-align:center}video{border-radius:12px}footer{font-size:.82rem}
     }
   </style>
 </head>
@@ -60,16 +61,20 @@
         <div class="kicker">Solana Blitz V11 · Pitch &amp; demo</div>
         <h1>Mystery <span>Market.</span></h1>
       </div>
-      <p>Can you beat a friend on six real prediction markets from the past?</p>
+      <p>Can you beat 400 points? Try the six questions in the video or draw a fresh set from 60 real markets.</p>
     </div>
     <video src="./pitch.mp4" poster="./pitch-cover.jpg" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Mystery Market demonstration with on-screen text" aria-describedby="walkthrough">
       <a href="./pitch.mp4">Open the video</a>
     </video>
-    <div class="tools"><span>Silent demo · On-screen captions</span><a href="./pitch.mp4">Open MP4 ↗</a></div>
+    <div class="tools">
+      <span>45 seconds · Silent demo</span>
+      <a id="video-hand" href="./?challenge=v2-ERkoxy">Play the video challenge →</a>
+      <a href="./pitch.mp4">Open MP4 ↗</a>
+    </div>
     <ol id="walkthrough">
-      <li><div class="label">01 / Play</div><h2>Call the outcome</h2><p>Pick YES or NO on a historical question. Reveal the result, read the explanation and open the original Polymarket contract.</p></li>
-      <li><div class="label">02 / Verify</div><h2>Inspect the draw</h2><p>One MagicBlock VRF result sets the same order for everyone. Open the <a href="https://explorer.solana.com/tx/qnim5qnUCgJsezfnW5AtDCuA6SQNVnYHARhtBc6XMdsMvY94abDhhkFCKYj5nH7VvCo1ckZNAShRkJ91xbEYpWp?cluster=devnet">request ↗</a> and <a href="https://explorer.solana.com/tx/4oN4DiSZSTHgirh8rv1j3Q78XWqrqFMCYdS2Fo3vWmRhC56a8BkPgZ29JRUa7ZYgn97TaNEx7pyWVKjvDuD8Dbia?cluster=devnet">callback ↗</a> on Solana Devnet or select <strong>Inspect draw</strong> in the game.</p></li>
-      <li><div class="label">03 / Challenge</div><h2>Share your score</h2><p>Each correct call earns 100 practice points. Your score stays in your browser. Copy it to challenge a friend on the same six questions.</p></li>
+      <li><div class="label">01 / Play</div><h2>Call the outcome</h2><p>Pick YES or NO, then check the original Polymarket result. Each correct answer earns 100 points. Your browser saves your first attempt, even if you refresh.</p></li>
+      <li><div class="label">02 / Verify</div><h2>Inspect the draw</h2><p>MagicBlock VRF sets the order of 60 markets. Your browser randomly selects six. Check the <a id="request" href="https://explorer.solana.com/tx/8nySxv4AyUhoF4ksaApTYJhirYxe78CqNsPxdyFmYizk6qS4Q8uB9VEtjUmVrReXf9qjCfGyxyi2ewYQh2JeGzB?cluster=devnet">request ↗</a> and <a id="callback" href="https://explorer.solana.com/tx/2UWHr5Af4j1sNbQkfus22jZ5QB7xKM6KCu1j3zAtxYck73HBV4RKfHsqMnwVN9CJU7P14GEHQUFd8iGidKpUtjxe?cluster=devnet">callback ↗</a> on Solana Devnet.</p></li>
+      <li><div class="label">03 / Challenge</div><h2>Share or deal again</h2><p>Send your link to give a friend the same six questions. Play ten consecutive new games in this browser without repeats. After all 60 markets, new games count as practice.</p></li>
     </ol>
   </main>
   <footer class="wrap">
