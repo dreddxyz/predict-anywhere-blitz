@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <title>Mystery Market · Pitch &amp; demo</title>
+  <meta name="description" content="Watch Predict Anywhere replay six historical markets in a shared order drawn with MagicBlock VRF on Solana Devnet.">
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="preload" href="./assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face{font-family:Inter;src:url('./assets/inter-variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+    *{box-sizing:border-box}
+    :root{color-scheme:dark;font:16px/1.5 Inter,Arial,sans-serif;background:#09090b;color:#faf8ff}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 38% 25%,#8d4eff15,transparent 58%)}
+    header{border-bottom:1px solid #ffffff15;background:#09090baa}
+    .wrap{width:min(92%,1060px);margin:auto}
+    nav,.brand,.play,.heading,footer{display:flex;align-items:center}
+    nav,.heading,footer{justify-content:space-between;gap:14px}
+    nav{min-height:72px}
+    a{color:#d9c6ff;text-decoration:none}
+    a:hover{text-decoration:underline;text-underline-offset:.2em}
+    a:focus-visible,video:focus-visible{outline:2px solid #eadbff;outline-offset:6px}
+    .brand{gap:9px;font-size:1.13rem;letter-spacing:-.05em;font-weight:650;color:white}
+    .play{background:#ceb4ff;color:#160f24;padding:10px 19px;border-radius:60px;font-size:.88rem;font-weight:640;gap:12px}
+    .play:hover{background:#e2d0ff;text-decoration:none}
+    .heading{align-items:flex-end;margin:clamp(28px,4.7vh,60px) 0 25px}
+    .kicker,.label{font:500 .73rem/1.4 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.11em;color:#d0b1ff}
+    h1{font-size:clamp(2.45rem,6.6vw,4.4rem);font-weight:590;line-height:1.02;letter-spacing:-.075em;margin:10px 0 0}
+    h1 span{background:linear-gradient(100deg,#e9d3ff,#bd97ff 48%,#f49ac4);background-clip:text;-webkit-background-clip:text;color:transparent}
+    p{margin:0;color:#c3bdce}
+    .heading p{max-width:22em;text-wrap:pretty;letter-spacing:-.02em}
+    video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0e0b15;border:1px solid #453750;border-radius:20px;box-shadow:0 12px 64px #9555ec12}
+    .tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 32px;font-size:.82rem;color:#b1a8c0}
+    ol{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;list-style:none;border-block:1px solid #ffffff18}
+    li{padding:26px 28px 28px 0}
+    li+li{border-left:1px solid #ffffff18;padding-left:28px}
+    h2{font-size:1.2rem;line-height:1.3;letter-spacing:-.035em;font-weight:600;margin:9px 0}
+    li p,footer{font-size:.92rem;line-height:1.55;letter-spacing:-.012em}
+    footer{padding:22px 0 38px;flex-wrap:wrap}
+    footer div{display:flex;gap:20px}
+    @media(max-width:750px){
+      nav{min-height:64px}.brand{font-size:.99rem}.brand img{width:28px}.play{font-size:.81rem;padding:8px 14px;gap:6px}
+      .heading{display:block;margin-bottom:20px}.heading p{margin-top:12px;max-width:32em;font-size:.93rem}
+      ol{display:block}li,li+li{padding:20px 2px;border-left:none}li+li{border-top:1px solid #ffffff18}
+      .tools{margin:10px 0 20px;font-size:.75rem}video{border-radius:12px}footer{font-size:.82rem}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Project">
+      <a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="34" height="34">Predict Anywhere</a>
+      <a class="play" href="./">Play now <span aria-hidden="true">→</span></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div>
+        <div class="kicker">Solana Blitz V11 · Pitch &amp; demo</div>
+        <h1>Mystery <span>Market.</span></h1>
+      </div>
+      <p>Can you beat a friend on six real prediction markets from the past?</p>
+    </div>
+    <video src="./pitch.mp4" poster="./pitch-cover.jpg" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Mystery Market demonstration with on-screen text" aria-describedby="walkthrough">
+      <a href="./pitch.mp4">Open the video</a>
+    </video>
+    <div class="tools"><span>Silent demo · On-screen captions</span><a href="./pitch.mp4">Open MP4 ↗</a></div>
+    <ol id="walkthrough">
+      <li><div class="label">01 / Play</div><h2>Call the outcome</h2><p>Pick YES or NO on a historical question. Reveal the result, read the explanation and open the original Polymarket contract.</p></li>
+      <li><div class="label">02 / Verify</div><h2>Inspect the draw</h2><p>One MagicBlock VRF result sets the same order for everyone. Open the <a href="https://explorer.solana.com/tx/qnim5qnUCgJsezfnW5AtDCuA6SQNVnYHARhtBc6XMdsMvY94abDhhkFCKYj5nH7VvCo1ckZNAShRkJ91xbEYpWp?cluster=devnet">request ↗</a> and <a href="https://explorer.solana.com/tx/4oN4DiSZSTHgirh8rv1j3Q78XWqrqFMCYdS2Fo3vWmRhC56a8BkPgZ29JRUa7ZYgn97TaNEx7pyWVKjvDuD8Dbia?cluster=devnet">callback ↗</a> on Solana Devnet or select <strong>Inspect draw</strong> in the game.</p></li>
+      <li><div class="label">03 / Challenge</div><h2>Share your score</h2><p>Each correct call earns 100 practice points. Your score stays in your browser. Copy it to challenge a friend on the same six questions.</p></li>
+    </ol>
+  </main>
+  <footer class="wrap">
+    <p>No wallet or funds needed.</p>
+    <div><a href="https://github.com/dreddxyz/predict-anywhere-blitz/tree/main/blitz">Source code ↗</a>
+      <a href="https://github.com/dreddxyz/predict-anywhere-blitz/blob/main/blitz/SOURCES.md">Market sources ↗</a></div>
+  </footer>
+</body>
+</html>

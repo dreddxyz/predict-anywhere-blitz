@@ -6,6 +6,8 @@
 
 A standalone game built for **Solana Blitz v11 · Play the Market**. The original [Predict Anywhere](PREDICT_ANYWHERE.md) helps readers find live prediction markets. This edition turns six resolved markets into a challenge you can play without a wallet, money or extension.
 
+[![Watch the captioned Mystery Market pitch and gameplay](blitz/site/pitch-cover.jpg)](https://dreddxyz.github.io/predict-anywhere-blitz/pitch.html)
+
 ## Take a turn
 
 1. Read the question as of the date on the card. Choose **YES** or **NO** with a click or the Y and N keys.
