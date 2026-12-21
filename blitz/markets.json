@@ -1,0 +1,242 @@
+{
+  "btc-etf": {
+    "marketId": "253254",
+    "slug": "bitcoin-etf-approved-by-jan-15"
+  },
+  "chiefs-lix": {
+    "marketId": "503313",
+    "slug": "will-the-chiefs-win-super-bowl-2025"
+  },
+  "anora": {
+    "marketId": "519436",
+    "slug": "oscars-best-picture-will-anora-win-best-picture-at-the-2025-oscars"
+  },
+  "gpt-5": {
+    "marketId": "532853",
+    "slug": "will-gpt-5-be-released-by-april-30"
+  },
+  "starship-3": {
+    "marketId": "253431",
+    "slug": "will-spacexs-3rd-starship-launch-reach-150km-before-april"
+  },
+  "gta-vi": {
+    "marketId": "519052",
+    "slug": "gta-vi-released-in-2025"
+  },
+  "msft-bitcoin": {
+    "marketId": "510854",
+    "slug": "will-microsoft-shareholders-vote-for-bitcoin-investment"
+  },
+  "robotaxi-delay": {
+    "marketId": "500782",
+    "slug": "robotaxi-launch-delayed"
+  },
+  "ftx-relaunch": {
+    "marketId": "250120",
+    "slug": "will-ftx-relaunch-by-june-30"
+  },
+  "genius-act": {
+    "marketId": "553444",
+    "slug": "genius-act-signed-into-law-in-2025"
+  },
+  "wif-spot": {
+    "marketId": "510733",
+    "slug": "wif-spot-listed-on-coinbase-in-2024"
+  },
+  "deepseek-ios": {
+    "marketId": "520283",
+    "slug": "deepseek-removed-from-app-store-before-march"
+  },
+  "fed-emergency": {
+    "marketId": "516711",
+    "slug": "fed-emergency-rate-cut-in-2025"
+  },
+  "spx-record": {
+    "marketId": "687789",
+    "slug": "sp500-all-time-high-by-december-31"
+  },
+  "altman-return": {
+    "marketId": "253127",
+    "slug": "sam-back-as-ceo-of-openai"
+  },
+  "sol-etf-2024": {
+    "marketId": "255325",
+    "slug": "solana-etf-approved-in-2024"
+  },
+  "chrome-sale": {
+    "marketId": "513457",
+    "slug": "google-forced-to-sell-chrome"
+  },
+  "texas-btc": {
+    "marketId": "546279",
+    "slug": "texas-strategic-bitcoin-reserve-act-sb-21-signed-before-august"
+  },
+  "circle-ipo": {
+    "marketId": "253245",
+    "slug": "will-circle-ipo-by-june"
+  },
+  "sora-public": {
+    "marketId": "514909",
+    "slug": "openai-sora-public-release-in-2024"
+  },
+  "tiktok-ban": {
+    "marketId": "501153",
+    "slug": "tiktok-banned-in-the-us-in-2024"
+  },
+  "hood-coin": {
+    "marketId": "561958",
+    "slug": "robinhood-larger-than-coinbase-before-2026"
+  },
+  "wyoming-token": {
+    "marketId": "531365",
+    "slug": "wyoming-launches-a-usd-stablecoin-in-2025"
+  },
+  "nvda-apple": {
+    "marketId": "254660",
+    "slug": "nvidia-flips-apple-in-market-cap-by-april-30"
+  },
+  "okc-finals-25": {
+    "marketId": "507884",
+    "slug": "will-the-oklahoma-city-thunder-win-the-2025-nba-finals"
+  },
+  "inter-ucl-25": {
+    "marketId": "507300",
+    "slug": "will-inter-milan-win-the-uefa-champions-league"
+  },
+  "panthers-cup-25": {
+    "marketId": "509096",
+    "slug": "will-the-florida-panthers-win-the-2025-stanley-cup"
+  },
+  "hamilton-f1-25": {
+    "marketId": "525361",
+    "slug": "will-lewis-hamilton-be-the-2025-drivers-champion"
+  },
+  "alcaraz-wimbledon-25": {
+    "marketId": "541777",
+    "slug": "will-carlos-alcaraz-win-wimbledon-2025"
+  },
+  "yamal-ballon-25": {
+    "marketId": "527049",
+    "slug": "will-lamine-yamal-win-the-2025-ballon-dor"
+  },
+  "usyk-fury-24": {
+    "marketId": "254080",
+    "slug": "will-oleksandr-usyk-beat-tyson-fury-in-ring-of-fire"
+  },
+  "chelsea-club-25": {
+    "marketId": "547977",
+    "slug": "will-chelsea-win-the-fifa-club-world-cup"
+  },
+  "ps5-pro-q3": {
+    "marketId": "254614",
+    "slug": "will-sony-release-the-playstation-5-pro-in-q3-2024"
+  },
+  "avatar-opening-25": {
+    "marketId": "518506",
+    "slug": "will-avatar-fire-and-ash-have-the-best-domestic-opening-weekend-in-2025"
+  },
+  "t1-worlds-25": {
+    "marketId": "633316",
+    "slug": "will-t1-win-lol-worlds-2025"
+  },
+  "austria-eurovision-25": {
+    "marketId": "521571",
+    "slug": "will-austria-win-eurovision-2025"
+  },
+  "billie-spotify-25": {
+    "marketId": "572180",
+    "slug": "will-billie-eilish-be-the-top-spotify-artist-for-2025-459"
+  },
+  "rihanna-album-25": {
+    "marketId": "533292",
+    "slug": "will-rihanna-release-an-album-in-2025"
+  },
+  "wildflower-grammy-26": {
+    "marketId": "628114",
+    "slug": "will-wildflower-billie-eilish-win-song-of-the-year-at-the-68th-annual-grammy-awards"
+  },
+  "despicable-gross-24": {
+    "marketId": "254252",
+    "slug": "will-despicable-me-4-gross-most-in-2024"
+  },
+  "jordan-oscar-26": {
+    "marketId": "614012",
+    "slug": "will-michael-b-jordan-win-best-actor-at-the-98th-academy-awards"
+  },
+  "moana-five-day-24": {
+    "marketId": "513714",
+    "slug": "will-moana-2-gross-over-200m-on-5-day-opening-weekend"
+  },
+  "nasa-temperature": {
+    "marketId": "253858",
+    "slug": "will-2024-be-the-hottest-year-on-record"
+  },
+  "yr4-impact": {
+    "marketId": "522060",
+    "slug": "will-nasa-estimate-a-5-chance-of-asteroid-hitting-earth"
+  },
+  "starliner-crew": {
+    "marketId": "502756",
+    "slug": "stranded-astronauts-depart-on-boeing-starliner-by-july-21"
+  },
+  "taiwan-majority": {
+    "marketId": "253279",
+    "slug": "will-dpp-win-a-majority-in-the-2024-taiwanese-general-election"
+  },
+  "sweden-nato": {
+    "marketId": "254433",
+    "slug": "will-sweden-join-nato-by-march-31"
+  },
+  "greenland-transfer": {
+    "marketId": "517817",
+    "slug": "will-trump-acquire-greenland-in-2025"
+  },
+  "nyc-mayor": {
+    "marketId": "538932",
+    "slug": "will-zohran-mamdani-win-the-2025-nyc-mayoral-election"
+  },
+  "pope-prevost": {
+    "marketId": "525015",
+    "slug": "will-robert-francis-prevost-be-the-next-pope"
+  },
+  "phil-shadow": {
+    "marketId": "1293902",
+    "slug": "will-punxsutawney-phil-see-his-shadow"
+  },
+  "who-h5n1": {
+    "marketId": "501789",
+    "slug": "bird-flu-pandemic-in-2024"
+  },
+  "iceland-eruption": {
+    "marketId": "253036",
+    "slug": "iceland-volcanic-eruption-by-nov-15"
+  },
+  "doomsday-clock": {
+    "marketId": "513708",
+    "slug": "will-the-doomsday-clock-move-closer-to-midnight-in-2025"
+  },
+  "blue-ghost": {
+    "marketId": "525851",
+    "slug": "will-the-firefly-lander-successfully-land-on-the-moon-on-sunday"
+  },
+  "cat-five": {
+    "marketId": "548328",
+    "slug": "will-a-cat-5-hurricane-make-us-landfall-during-hurricane-season-2025"
+  },
+  "alien-confirmation": {
+    "marketId": "516925",
+    "slug": "will-the-us-confirm-that-aliens-exist-in-2025"
+  },
+  "merz-chancellor": {
+    "marketId": "515766",
+    "slug": "will-friedrich-merz-be-the-next-chancellor-of-germany"
+  },
+  "artemis-launch": {
+    "marketId": "1340042",
+    "slug": "will-artemis-ii-launch-by-april-30-584-422-878-853-499"
+  },
+  "canada-snap": {
+    "marketId": "540014",
+    "slug": "another-canada-election-called-in-2025"
+  }
+}

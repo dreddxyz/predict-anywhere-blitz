@@ -1,6 +1,8 @@
 # Mystery Market source ledger
 
-[The six cards](site/deck.json) replay closed Polymarket contracts. The deck is public. Answers and points are for practice. A random draw changes the order of the questions. It does not determine the historical results.
+[The 60 cards](site/pool.json) replay closed Polymarket contracts. Each card has a public resolution link. [The source index](markets.json) maps every card ID to its Gamma market ID and contract slug. The original [six-card demo](site/deck.json) is a subset of this pool.
+
+The browser draws six previously unused positions from the order set by the MagicBlock VRF result. Anyone with a challenge link gets the same set. Historical resolutions determine the answers.
 
 ## What the dates mean
 
@@ -8,7 +10,7 @@
 - `resolvedAt` is the UTC date of Polymarket's `closedTime` for the resolved contract. A local ceremony, game or release deadline may fall a day earlier. The scheduled `endDate` can also differ from the actual close.
 - Each record returned `closed: true`, `umaResolutionStatus: "resolved"` and outcomes ordered Yes, No. Final outcome prices were 1, 0 for YES or 0, 1 for NO. These are settlement values. The game displays no historical trading quotes.
 
-## Contract checks
+## Original six markets
 
 The market IDs link to the original Gamma API data, including each contract's rules. The two multi-candidate events and the GPT-5 date ladder use the specific binary contract for the card.
 
@@ -23,34 +25,4 @@ The market IDs link to the original Gamma API data, including each contract's ru
 
 ## Reproduce the checks
 
-Run this read-only check from the `blitz` directory with Python 3 and internet access. It retrieves each individual contract by its slug and checks a daily history record from Polymarket's Data API. The game itself can use the frozen deck without these APIs.
-
-```python
-import json
-from datetime import datetime, timezone
-from pathlib import Path
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
-
-def get(url):
-    with urlopen(Request(url, headers={"User-Agent": "MysteryMarket/1.0"}), timeout=15) as response:
-        return json.load(response)
-
-deck = json.loads(Path("site/deck.json").read_text(encoding="utf-8"))
-assert len(deck) == len({card["id"] for card in deck}) == 6
-for card in deck:
-    slug = card["source"].rsplit("/", 1)[-1]
-    market = get("https://gamma-api.polymarket.com/markets/slug/" + slug)
-    assert market["closed"] and market["umaResolutionStatus"] == "resolved"
-    assert json.loads(market["outcomes"]) == ["Yes", "No"]
-    prices = json.loads(market["outcomePrices"])
-    assert prices == {"YES": ["1", "0"], "NO": ["0", "1"]}[card["outcome"]]
-    assert market["closedTime"][:10] == card["resolvedAt"]
-    assert market["startDate"][:10] < card["asOf"] < card["resolvedAt"]
-    start = int(datetime.fromisoformat(card["asOf"]).replace(tzinfo=timezone.utc).timestamp())
-    query = urlencode(dict(tokenId=json.loads(market["clobTokenIds"])[0],
-                           start=start, end=start + 86400, bucketSeconds=86400))
-    history = get("https://data-api.polymarket.com/v2/prices-history?" + query)
-    assert any(point["timestamp"] == start for point in history["data"])
-    print(card["id"], market["id"], card["outcome"])
-```
+From the repository root, run `node blitz/check-markets.mjs` to verify all 60 cards. The [checker](check-markets.mjs) retrieves each contract by its [Gamma market ID](https://docs.polymarket.com/api-reference/markets/get-market-by-id), compares its slug, status, date and binary outcome with the card, and checks for a daily YES token price record on its `asOf` date. The game itself uses a frozen copy of these markets. It makes no requests to Polymarket until you open a source link.

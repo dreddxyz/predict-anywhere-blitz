@@ -5,7 +5,8 @@ const endpoint = 'https://api.devnet.solana.com';
 const hex = bytes => Array.from(bytes, b=>b.toString(16).padStart(2,'0')).join('');
 const bytes = s => Uint8Array.from(s.match(/../g), p=>Number.parseInt(p,16));
 const sha = async value => hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))));
-const pinnedReceipt = 'bef21570ba627159068a0ecc7133d141440f1762b28a835028694073666a756a';
+const classicReceipt = 'bef21570ba627159068a0ecc7133d141440f1762b28a835028694073666a756a';
+const poolReceipt = 'f35f3c25a4be9cff2764cc4268e212abbd61970da463e68e0c92b578aca6c70e';
 
 // Unbiased Fisher-Yates with rejection sampling. Identical on all clients.
 export function shuffle(deck, entropy) {
@@ -23,6 +24,18 @@ export function shuffle(deck, entropy) {
     [result[i-1], result[j]] = [result[j], result[i-1]];
   }
   return result;
+}
+
+// Rank each market once using the actual VRF output. A challenge references
+// six of these ranks, so the public link reproduces their exact order.
+export async function rankPool(deck, entropy) {
+  if (entropy?.length !== 32 || deck.length !== 60 || new Set(deck.map(c=>c.id)).size !== deck.length)
+    throw Error('Invalid pool');
+  const seed = hex(entropy);
+  const keyed = await Promise.all(deck.map(async card=>({
+    card, key:await sha(['mystery-market-v2',seed,card.id])
+  })));
+  return keyed.sort((a,b)=>a.key<b.key ? -1 : a.key>b.key ? 1 : 0).map(entry=>entry.card);
 }
 
 export async function checkState(deck, receipt, account) {
@@ -54,14 +67,16 @@ async function readJson(name) {
   return response.json();
 }
 
-export async function loadGame() {
-  const [deck, draw] = await Promise.all([readJson('deck.json'),readJson('draw.json')]);
-  if (await sha(draw) !== pinnedReceipt) throw Error('Changed receipt');
+export async function loadGame(classic=false) {
+  const [deck, draw] = await Promise.all(classic
+    ? [readJson('deck.json'),readJson('draw.json')]
+    : [readJson('pool.json'),readJson('pool-draw.json')]);
+  if (await sha(draw) !== (classic ? classicReceipt : poolReceipt)) throw Error('Changed receipt');
   // A transport failure can use the published snapshot. A contradictory RPC response cannot.
   const account = await liveAccount(draw.state).catch(()=>undefined);
   const entropy = await checkState(deck, draw, account);
   const explorer = (type,id)=>'https://explorer.solana.com/'+type+'/'+id+'?cluster=devnet';
-  return {rounds:shuffle(deck, entropy), proof:{
+  return {rounds:classic ? shuffle(deck, entropy) : await rankPool(deck,entropy), proof:{
     verified:true, sourceLabel:account === undefined ? 'Devnet · saved receipt' : 'Devnet · checked live',
     requestUrl:explorer('tx',draw.request),callbackUrl:explorer('tx',draw.callback),programUrl:explorer('address',PROGRAM)
   }};

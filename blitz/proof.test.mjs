@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { PROGRAM, checkState, loadGame, shuffle } from './site/proof.mjs';
+import { PROGRAM, checkState, loadGame, shuffle, rankPool } from './site/proof.mjs';
 
 const read = async file => JSON.parse(await readFile(new URL('./site/'+file+'.json',import.meta.url),'utf8'));
 const deck = await read('deck'), draw = await read('draw');
@@ -45,7 +45,7 @@ function intercept(t,rpc,receipt=draw){
 
 test('live mode reads the finalized draw and builds Devnet Explorer links',async t=>{
   intercept(t,()=>Response.json({result:{value:account}}));
-  const game=await loadGame();
+  const game=await loadGame(true);
   assert.match(game.proof.sourceLabel,/checked live/);
   assert.equal(game.proof.requestUrl,'https://explorer.solana.com/tx/'+draw.request+'?cluster=devnet');
   assert.equal(game.proof.callbackUrl,'https://explorer.solana.com/tx/'+draw.callback+'?cluster=devnet');
@@ -53,15 +53,43 @@ test('live mode reads the finalized draw and builds Devnet Explorer links',async
 
 test('rate limiting is visibly distinguished from a live verification',async t=>{
   intercept(t,()=>new Response('',{status:429}));
-  assert.match((await loadGame()).proof.sourceLabel,/saved receipt/);
+  assert.match((await loadGame(true)).proof.sourceLabel,/saved receipt/);
 });
 
 test('an explicit mismatch is never hidden by a cached draw',async t=>{
   intercept(t,()=>Response.json({result:{value:null}}));
-  await assert.rejects(loadGame(),/Finalized account/);
+  await assert.rejects(loadGame(true),/Finalized account/);
 });
 
 test('a replaced public receipt cannot silently select another draw',async t=>{
   intercept(t,()=>Response.json({result:{value:account}}),{...draw,callback:draw.request});
-  await assert.rejects(loadGame(),/Changed receipt/);
+  await assert.rejects(loadGame(true),/Changed receipt/);
+});
+
+const pool = await read('pool'), receipt = await read('pool-draw');
+test('the 60-card receipt binds the entire pool and generates a stable order', async()=>{
+  const entropy=await checkState(pool,receipt);
+  const ranked=await rankPool(pool,entropy);
+  assert.equal(new Set(ranked.map(c=>c.id)).size,60);
+  assert.equal(ranked[0].id,'wildflower-grammy-26');
+  assert.equal(ranked.at(-1).id,'altman-return');
+  assert.deepEqual(await rankPool(pool,entropy),ranked);
+  assert.notDeepEqual(await rankPool(pool,new Uint8Array(32)),ranked);
+  const edited=structuredClone(pool);
+  edited[42].question='Replaced';
+  await assert.rejects(checkState(edited,receipt),/Deck commitment/);
+  await assert.rejects(checkState(deck,receipt),/Deck commitment/);
+  await assert.rejects(rankPool([...pool.slice(1),pool[1]],entropy),/Invalid pool/);
+});
+
+test('the default draw checks the new account and its own proof links',async t=>{
+  t.mock.method(globalThis,'fetch',async (target,options)=>{
+    if (target instanceof URL) return Response.json(target.pathname.endsWith('/pool.json') ? pool : receipt);
+    assert.equal(JSON.parse(options.body).params[0], receipt.state);
+    return Response.json({result:{value:{owner:PROGRAM,data:[Buffer.from(receipt.accountHex,'hex').toString('base64'),'base64']}}});
+  });
+  const result=await loadGame();
+  assert.equal(result.rounds.length,60);
+  assert(result.proof.requestUrl.includes(receipt.request));
+  assert(result.proof.callbackUrl.includes(receipt.callback));
 });
