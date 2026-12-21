@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09090b">
-  <meta name="description" content="Play six historical markets in a shared order drawn with MagicBlock VRF on Solana Devnet. Pick YES or NO, then check the evidence.">
+  <meta name="description" content="Six questions from 60 real markets. Play a new hand or send a friend your exact challenge. Powered by MagicBlock VRF on Solana Devnet.">
   <title>Mystery Market · Predict Anywhere</title>
   <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
   <link rel="preload" href="./assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./game.css">
-  <script type="module" src="./game.mjs"></script>
+  <script type="module" src="./game.mjs?v=2"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +34,7 @@
       <div class="intro">
         <p class="eyebrow event"><span class="sol" aria-hidden="true"><i></i><i></i><i></i></span>Solana Blitz <span>V11</span></p>
         <h1>Mystery <em>Market.</em></h1>
-        <p class="strap">Six markets from the past. Can you call the outcome before the reveal?</p>
+        <p class="strap">Six questions. Sixty real markets. How many can you call before the reveal?</p>
         <div class="art" aria-hidden="true">
           <img src="./assets/signal.webp" alt="" width="1250" height="833" fetchpriority="high">
         </div>
@@ -65,7 +65,7 @@
                   <button class="pick yes" data-side="YES" aria-keyshortcuts="y"><svg aria-hidden="true"><use href="#check"/></svg>YES<kbd aria-hidden="true">Y</kbd></button>
                   <button class="pick no" data-side="NO" aria-keyshortcuts="n"><svg aria-hidden="true"><use href="#cross"/></svg>NO<kbd aria-hidden="true">N</kbd></button>
                 </div>
-                <p class="hint">+100 points for a correct call</p>
+                <p class="hint" id="pick-note">+100 points for a correct call</p>
               </div>
               <div id="result" hidden>
                 <h3 id="feedback" tabindex="-1"></h3>
@@ -75,15 +75,15 @@
               </div>
             </div>
             <div id="finish" hidden>
-              <p class="eyebrow">Final score</p>
+              <p class="eyebrow" id="score-label">First attempt</p>
               <h2 id="total" tabindex="-1"></h2>
               <p id="summary"></p>
               <div class="recap" aria-hidden="true" id="recap"></div>
               <div class="actions">
                 <button class="primary" id="copy"><svg aria-hidden="true"><use href="#copy-icon"/></svg>Copy score</button>
-                <button id="restart">Play again</button>
+                <button id="restart">New game</button>
               </div>
-              <p class="hint" id="notice" role="status">Replay uses the same draw.</p>
+              <p class="hint" id="notice" role="status">New game deals six different markets.</p>
               <textarea aria-label="Share your score" readonly hidden id="manual"></textarea>
             </div>
           </div>
@@ -97,15 +97,15 @@
     </div>
   </main>
   <footer class="wrap">
-    <p>Practice points only. No wallet or funds needed.</p>
+    <p id="storage">Practice points only. No wallet or funds needed.</p>
     <a href="https://github.com/dreddxyz/predict-anywhere-blitz" id="repository" target="_blank" rel="noopener">Source code <svg aria-hidden="true"><use href="#out"/></svg></a>
   </footer>
   <dialog aria-labelledby="dialog-title">
     <form method="dialog"><button aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button></form>
     <p class="eyebrow">Solana Devnet</p>
     <h2 id="dialog-title">Behind the draw</h2>
-    <p>One MagicBlock VRF result sets the order of six historical questions for everyone. Each browser checks the draw against the deck before play.</p>
-    <p>The draw sets the order. The linked sources establish the outcomes. Your answers and score stay in this page.</p>
+    <p id="draw-note">MagicBlock VRF sets the order of 60 verified markets. Your browser deals six at random without repeats until the pool runs out. Share your link to give a friend the same six in the same order.</p>
+    <p>Each answer is saved in this browser before the result appears. Reopening a challenge restores your original attempt. After you’ve seen all the markets, new games count as practice.</p>
     <div id="proof-links"></div>
     <small id="verification"></small>
   </dialog>

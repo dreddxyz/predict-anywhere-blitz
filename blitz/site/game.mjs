@@ -9,7 +9,12 @@ const date = value => formatDate.format(new Date(value));
 const pointsPerHit = 100;
 let rounds = [];
 let index = 0;
-const picks = [];
+let picks = [];
+let pool = [];
+let hand;
+let historyStore;
+let challenge;
+const classic = new URL(location.href).searchParams.get('challenge') === 'classic';
 let stage = 'loading';
 const hits = () => picks.filter((side, i) => side === rounds[i].outcome).length;
 const points = () => hits() * pointsPerHit;
@@ -44,27 +49,28 @@ function focusOn(id) {
   }
 }
 
-function openRound(initial = false) {
-  stage = 'choosing';
+function render(initial = false) {
+  picks = hand.run.picks;
+  index = picks.length - Number(hand.run.revealed);
+  show('pending', false);
+  if (index >= rounds.length) return finish(initial);
+  stage = hand.run.revealed ? 'revealed' : 'choosing';
   const round = rounds[index];
   show('finish', false);
   show('market', true);
-  show('choices', true);
-  show('result', false);
+  show('choices', stage === 'choosing');
+  show('result', stage === 'revealed');
+  text('pick-note', classic ? 'Practice · Original demo' : hand.run.practice ? 'Practice · Previously seen markets' : '+100 points for a correct call');
   text('category', round.category);
   text('asof', `As of ${date(round.asOf)}`);
   text('question', round.question);
   $('question').classList.toggle('long', round.question.length > 78);
   updateScore();
-  if (!initial) focusOn('question');
-}
-
-function choose(side) {
-  if (stage !== 'choosing' || !['YES', 'NO'].includes(side)) return;
-  stage = 'revealed';
-  picks.push(side);
-  updateScore();
-  const round = rounds[index];
+  if (stage === 'choosing') {
+    if (!initial) focusOn('question');
+    return;
+  }
+  const side = picks[index];
   const hit = side === round.outcome;
   text('feedback', hit
     ? `Correct · ${round.outcome} · +${pointsPerHit} pts`
@@ -75,17 +81,16 @@ function choose(side) {
   $('source').querySelector('span').textContent = `${round.sourceLabel} · Resolved ${date(round.resolvedAt)}`;
   $('advance').querySelector('span').textContent =
     index === rounds.length - 1 ? 'See results' : 'Next market';
-  show('choices', false);
-  show('result', true);
-  focusOn('feedback');
+  if (!initial) focusOn('feedback');
 }
 
-function finish() {
+function finish(initial) {
   stage = 'done';
   show('market', false);
   show('finish', true);
   show('manual', false);
-  text('notice', 'Replay uses the same draw.');
+  text('score-label', hand.run.practice ? 'Practice score' : 'First attempt');
+  text('notice', historyStore.persistent ? 'Result saved on this device. New game deals six different markets.' : 'Storage unavailable. Refreshing clears this result.');
   text('total', `${points()} / ${rounds.length * pointsPerHit}`);
   text('summary', `${hits()} of ${rounds.length} correct. ${hits() === rounds.length ? 'A perfect run.' : 'Challenge a friend to the same six markets.'}`);
   const recap = picks.map((side, i) => {
@@ -98,7 +103,7 @@ function finish() {
   });
   $('recap').replaceChildren(...recap);
   updateScore();
-  focusOn('total');
+  if (!initial) focusOn('total');
 }
 
 function presentProof(proof) {
@@ -122,12 +127,36 @@ function presentProof(proof) {
   $('inspect').disabled = false;
 }
 
+function begin(requested, initial=false) {
+  if (classic) {
+    hand = {code:'classic',run:historyStore.read('classic') || {picks:[],revealed:false,practice:true}};
+    rounds = pool;
+  } else {
+    hand = historyStore.begin(pool.length, requested, hand?.ranks);
+    rounds = hand.ranks.map(rank=>pool[rank]);
+  }
+  const url = new URL('./',location.href);
+  url.searchParams.set('challenge',hand.code);
+  history.replaceState(null,'',url);
+  render(initial);
+}
+
+function act(action) {
+  hand.run = historyStore.step(hand.code,hand.run,action);
+  render();
+}
+
+function choose(side) {
+  if (stage === 'choosing' && ['YES','NO'].includes(side)) act(side);
+}
+
 async function start() {
   try {
-    const { loadGame } = await import('./proof.mjs');
-    const { rounds: loaded, proof } = await loadGame();
+    const { loadGame } = await import('./proof.mjs?v=2');
+    challenge = await import('./challenge.mjs');
+    const { rounds: loaded, proof } = await loadGame(classic);
     if (proof?.verified !== true || !proof.sourceLabel ||
-        !Array.isArray(loaded) || loaded.length !== 6 ||
+        !Array.isArray(loaded) || loaded.length !== (classic ? 6 : 60) ||
         new Set(loaded.map(round => round.id)).size !== loaded.length) {
       throw new Error('Could not validate the deck');
     }
@@ -139,9 +168,20 @@ async function start() {
         throw new Error('Invalid market');
       }
     }
-    rounds = loaded;
+    pool = loaded;
+    let storage;
+    try { storage = window.localStorage; } catch { /* In-memory mode. */ }
+    historyStore = challenge.openHistory(storage);
     presentProof(proof);
-    openRound(true);
+    const requested = new URL(location.href).searchParams.get('challenge');
+    if (classic) {
+      text('draw-note','This is the original six-card demo. The first MagicBlock VRF draw sets its order. Select New game after the last card for a fresh challenge.');
+    }
+    const last = historyStore.current();
+    const saved = last && historyStore.read(last);
+    const unfinished = saved && (saved.picks.length < challenge.SIZE || saved.revealed);
+    begin(requested || (unfinished ? last : null),true);
+    if (!historyStore.persistent) text('storage','Storage disabled. This session is temporary.');
   } catch {
     stage = 'error';
     text('round', 'Deck locked');
@@ -156,23 +196,32 @@ async function start() {
 $('choices').addEventListener('click', event => choose(event.target.closest('button')?.dataset.side));
 $('advance').addEventListener('click', () => {
   if (stage !== 'revealed') return;
-  if (index === rounds.length - 1) return finish();
-  index += 1;
-  openRound();
+  act('next');
 });
 $('restart').addEventListener('click', () => {
-  picks.length = 0;
-  index = 0;
-  openRound();
+  if (stage !== 'done') return;
+  if (classic) return location.assign(new URL('./',location.href));
+  begin(null);
+});
+window.addEventListener('storage', () => {
+  if (!hand) return;
+  const updated=historyStore.read(hand.code);
+  if (updated && JSON.stringify(updated)!==JSON.stringify(hand.run)) {
+    hand.run=updated;
+    render(true);
+  }
 });
 $('copy').addEventListener('click', async () => {
   const url = new URL('./', location.href);
-  const score = `I called ${hits()}/${rounds.length} on Mystery Market by Predict Anywhere. Can you beat ${points()} points on the same deck? ${url.href}`;
+  url.searchParams.set('challenge',hand.code);
+  const score = `${hand.run.practice ? 'Practice · ' : ''}I called ${hits()}/${rounds.length} on Mystery Market by Predict Anywhere. Can you beat ${points()} points on the same deck? ${url.href}`;
   try {
     await navigator.clipboard.writeText(score);
+    if (stage !== 'done' || url.searchParams.get('challenge') !== hand.code) return;
     text('notice', 'Score and game link copied.');
     show('manual', false);
   } catch {
+    if (stage !== 'done' || url.searchParams.get('challenge') !== hand.code) return;
     text('notice', 'Select and copy your result below.');
     $('manual').value = score;
     show('manual', true);
