@@ -1,0 +1,68 @@
+[
+  {
+    "id": "btc-etf",
+    "question": "Will the SEC approve a spot Bitcoin ETF by January 15, 2024?",
+    "asOf": "2024-01-03",
+    "resolvedAt": "2024-01-10",
+    "outcome": "YES",
+    "explanation": "On January 10, the SEC approved the listing and trading of several spot Bitcoin products, five days before the deadline.",
+    "source": "https://polymarket.com/event/bitcoin-etf-approved-by-jan-15",
+    "sourceLabel": "Polymarket",
+    "category": "Crypto"
+  },
+  {
+    "id": "chiefs-lix",
+    "question": "Will the Kansas City Chiefs win the 2025 Super Bowl?",
+    "asOf": "2025-02-01",
+    "resolvedAt": "2025-02-10",
+    "outcome": "NO",
+    "explanation": "The Philadelphia Eagles beat the Chiefs 40–22 in Super Bowl LIX, ending Kansas City's bid for a third straight title.",
+    "source": "https://polymarket.com/event/superbowl-champion-2025/will-the-chiefs-win-super-bowl-2025",
+    "sourceLabel": "Polymarket",
+    "category": "Sports"
+  },
+  {
+    "id": "anora",
+    "question": "Will Anora win Best Picture at the 2025 Oscars?",
+    "asOf": "2025-02-20",
+    "resolvedAt": "2025-03-03",
+    "outcome": "YES",
+    "explanation": "The Academy awarded Best Picture to Anora at the 97th Oscars on March 2 in Los Angeles.",
+    "source": "https://polymarket.com/event/oscars-best-picture/oscars-best-picture-will-anora-win-best-picture-at-the-2025-oscars",
+    "sourceLabel": "Polymarket",
+    "category": "Film"
+  },
+  {
+    "id": "gpt-5",
+    "question": "Will OpenAI release GPT-5 to the public by April 30, 2025?",
+    "asOf": "2025-04-04",
+    "resolvedAt": "2025-05-01",
+    "outcome": "NO",
+    "explanation": "OpenAI launched GPT-5 on August 7, more than three months after the April deadline.",
+    "source": "https://polymarket.com/event/when-will-gpt-5-be-released/will-gpt-5-be-released-by-april-30",
+    "sourceLabel": "Polymarket",
+    "category": "AI"
+  },
+  {
+    "id": "starship-3",
+    "question": "Will Starship's third flight climb above 150 km by March 31, 2024?",
+    "asOf": "2024-03-04",
+    "resolvedAt": "2024-03-14",
+    "outcome": "YES",
+    "explanation": "Starship crossed 150 km on March 14. The rules only required reaching that altitude, so losing contact on reentry did not change the result.",
+    "source": "https://polymarket.com/event/will-spacexs-3rd-starship-launch-reach-150km-before-april",
+    "sourceLabel": "Polymarket",
+    "category": "Space"
+  },
+  {
+    "id": "gta-vi",
+    "question": "Will GTA VI launch in the US by December 31, 2025?",
+    "asOf": "2025-03-01",
+    "resolvedAt": "2026-01-01",
+    "outcome": "NO",
+    "explanation": "The year ended without a US release. The rules required the full game to be available for purchase or download.",
+    "source": "https://polymarket.com/event/gta-vi-released-in-2025",
+    "sourceLabel": "Polymarket",
+    "category": "Gaming"
+  }
+]
