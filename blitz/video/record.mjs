@@ -46,6 +46,12 @@ const context=await browser.newContext({viewport:{width:1360,height:855},deviceS
 const pages = {};
 try{
   const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const challenge = () => new URL(page.url()).searchParams.get('challenge');
+  const confirmLive = async () => {
+    await page.locator('#status').filter({hasText:/checked live/i}).waitFor({timeout:8000});
+  };
   const ready = async()=>page.evaluate(async()=>{
     await Promise.all([document.fonts.ready, ...[...document.images].map(img=>img.decode())]);
   });
@@ -61,15 +67,24 @@ try{
     pages[key]={areas,src:'/frames/'+key+'.png'};
   };
   if(!layoutOnly){
-    await stat(resolve(site,'draw.json'));
-    await page.goto(root+'/');
+    const receipt=JSON.parse(await readFile(resolve(site,'pool-draw.json'),'utf8'));
+    const requested=process.env.MYSTERY_CHALLENGE;
+    if(requested && !/^v2-[A-Za-z0-9_-]{6}$/.test(requested)) throw new Error('Invalid challenge code');
+    await page.goto(root+'/' + (requested ? '?challenge='+requested : ''));
     await page.locator('#choices').waitFor({state:'visible',timeout:12000});
-    const deck=JSON.parse(await readFile(resolve(site,'deck.json'),'utf8'));
-    if(deck.length!==6) throw new Error('Expected six historical markets');
+    await confirmLive();
+    const deck=JSON.parse(await readFile(resolve(site,'pool.json'),'utf8'));
+    if(deck.length!==60 || new Set(deck.map(c=>c.id)).size!==60) throw new Error('Expected sixty historical markets');
+    pages.challenge=challenge();
+    if(!/^v2-[A-Za-z0-9_-]{6}$/.test(pages.challenge) || (requested && requested!==pages.challenge))
+      throw new Error('Unexpected game challenge');
+    console.log('Game selected the video challenge',pages.challenge);
+    const shown = [];
     const pick=async(miss)=>{
       const q=await page.locator('#question').innerText();
       const card=deck.find(c=>c.question===q);
-      if(!card) throw new Error('Unknown market');
+      if(!card || shown.includes(q)) throw new Error('Unknown or repeated market');
+      shown.push(q);
       const side=miss?(card.outcome==='YES'?'NO':'YES'):card.outcome;
       return '[data-side="'+side+'"]';
     };
@@ -77,12 +92,20 @@ try{
     await scene('market','.game',{pick:first,inspect:'#inspect'});
     await page.locator(first).click();
     await scene('result','.game',{source:'#source',next:'#advance'});
+    await page.reload();
+    await page.locator('#result').waitFor({state:'visible',timeout:12000});
+    await confirmLive();
+    if(challenge()!==pages.challenge || await page.locator('#points').innerText()!=='100' ||
+       await page.locator('#question').innerText()!==shown[0]) throw new Error('Refresh lost the first answer');
     await page.locator('#advance').click();
     await scene('next','.game',{inspect:'#inspect'});
     await page.locator('#inspect').click();
     await page.locator('dialog[open]').waitFor();
     await scene('proof','dialog[open]',{request:'#proof-links a:nth-child(1)',callback:'#proof-links a:nth-child(2)'});
     const proof=await page.locator('#proof-links a').evaluateAll(as=>as.map(a=>a.href));
+    const expected=[receipt.request,receipt.callback,receipt.program];
+    if(proof.length!==3 || proof.some((link,i)=>new URL(link).pathname.split('/').pop()!==expected[i]))
+      throw new Error('The proof links do not match the published pool receipt');
     for(const url of proof) {
       const u=new URL(url);
       if(u.protocol!=='https:' || u.searchParams.get('cluster')!=='devnet') throw new Error('Unexpected explorer URL '+url);
@@ -93,12 +116,28 @@ try{
       await page.locator(await pick(i===1||i===4)).click();
       await page.locator('#advance').click();
     }
-    await scene('finish','.game',{copy:'button#copy',recap:'#recap'});
+    const scoreTargets={copy:'button#copy',restart:'#restart',recap:'#recap',progress:'#progress'};
+    await scene('finish','.game',scoreTargets);
     pages.score=await page.locator('#points').innerText();
     if(pages.score!=='400') throw new Error('Unexpected point count');
     await page.locator('button#copy').click();
     await page.getByText('Score and game link copied.',{exact:true}).waitFor({timeout:4000});
-    await scene('copied','.game',{copy:'button#copy',recap:'#recap'});
+    await scene('copied','.game',scoreTargets);
+    await page.locator('#restart').click();
+    await page.locator('#choices').waitFor({state:'visible',timeout:5000});
+    if(challenge()===pages.challenge || shown.includes(await page.locator('#question').innerText()))
+      throw new Error('New game did not deal a fresh market');
+    await scene('fresh','.game',{});
+    const friend=await browser.newPage({locale:'en-US',timezoneId:'UTC'});
+    await friend.goto(root+'/?challenge='+pages.challenge);
+    for (const q of shown) {
+      await friend.locator('#choices').waitFor({state:'visible',timeout:12000});
+      if(await friend.locator('#question').innerText()!==q) throw new Error('Challenge order changed');
+      await friend.locator('[data-side="YES"]').click();
+      await friend.locator('#advance').click();
+    }
+    await friend.close();
+    if(errors.length) throw new Error(errors.join('\n'));
     await writeFile(resolve(work,'metadata.json'),JSON.stringify(pages,null,2));
     console.log('Captured game states, score and Devnet proof links.');
   }
@@ -142,8 +181,18 @@ try{
     if((await exit)[0]!==0) throw new Error('Encoding failed');
     const size=(await stat(target)).size;
     if(size>=12000000) throw new Error('Video too large');
+    const pitch=resolve(site,'pitch.html');
+    let markup=await readFile(pitch,'utf8');
+    for (const [id,href] of Object.entries({
+      'video-hand':'./?challenge='+pages.challenge,'request':pages.links[0],'callback':pages.links[1]
+    })) {
+      const marker=new RegExp('id="'+id+'" href="[^"]*"');
+      if (!marker.test(markup)) throw new Error('Missing pitch link '+id);
+      markup=markup.replace(marker,'id="'+id+'" href="'+href+'"');
+    }
     await rename(target,resolve(site,'pitch.mp4'));
     await rename(resolve(work,'pitch-cover.jpg'),resolve(site,'pitch-cover.jpg'));
+    await writeFile(pitch,markup);
     console.log('Rendered '+duration+' seconds, '+size+' bytes.');
   }
 }finally{
