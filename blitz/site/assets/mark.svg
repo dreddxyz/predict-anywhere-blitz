@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" fill="none">
+  <defs><linearGradient id="l" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f8d7f0"/><stop offset="1" stop-color="#aa93ff"/></linearGradient></defs>
+  <g id="rings" stroke="url(#l)" stroke-width="1.7"><circle cx="21" cy="21" r="18"/><circle cx="21" cy="21" r="12"/><circle cx="21" cy="21" r="6"/></g>
+  <path id="sector" d="M21 21 24.7 3.3a18 18 0 0 1 11.6 8.4z" fill="url(#l)"/>
+  <g id="points"><circle cx="21" cy="21" r="2.9" fill="#e2ceff"/><circle cx="8.3" cy="33.7" r="2.6" fill="#161121" stroke="#bea9ff" stroke-width="1.4"/></g>
+</svg>
